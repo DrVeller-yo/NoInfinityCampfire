@@ -1,6 +1,6 @@
 # CampfireTimer
 
-Плагин для Spigot/Paper (Minecraft 1.20+), который тушит костры через заданное время.
+Плагин для Spigot/Paper (Minecraft 26.4.1+), который тушит костры через заданное время.
 
 ## Возможности
 
@@ -13,7 +13,7 @@
 
 ## Сборка
 
-Нужны JDK 17+ и Maven:
+Нужны JDK 25 и Maven (сервер Minecraft 26.4.1 тоже требует Java 25):
 
 ```bash
 mvn package
