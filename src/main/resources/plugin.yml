@@ -1,0 +1,20 @@
+name: CampfireTimer
+version: '1.0.0'
+main: dev.campfiretimer.CampfireTimerPlugin
+api-version: '1.20'
+description: Campfires go out after a set time. Check the timer with Shift+Right-click, extend it with sticks.
+authors: [NoInfinityCampfire]
+
+commands:
+  campfire:
+    description: Manage campfire timers.
+    usage: /campfire help
+    aliases: [cf, campfires, kostry]
+
+permissions:
+  campfiretimer.use:
+    description: Check campfire timers (Shift+Right-click) and extend them with sticks.
+    default: true
+  campfiretimer.admin:
+    description: Use /campfire commands (list, extend, set, extinguish, reload).
+    default: op
