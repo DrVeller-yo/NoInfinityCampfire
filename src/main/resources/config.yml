@@ -67,3 +67,11 @@ messages:
   cmd-extended: "&aГорение продлено на &f%added%&a. Осталось: &f%time%&a. Максимум: &f%max%&a."
   cmd-set: "&aОстаток времени установлен: &f%time%&a."
   cmd-extinguished: "&7Костёр потушен."
+
+torches:
+  # Включить исчезновение поставленных факелов.
+  enabled: true
+  # Через сколько секунд исчезает поставленный факел.
+  lifetime-seconds: 300
+  # Сохранять таймеры факелов в torches.yml.
+  save-torches: true

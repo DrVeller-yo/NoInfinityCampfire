@@ -89,11 +89,15 @@ public final class CampfireListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
         Block block = event.getBlockPlaced();
-        if (!(block.getBlockData() instanceof Campfire campfire) || !campfire.isLit()) {
-            return;
-        }
         Location location = block.getLocation();
-        plugin.getServer().getScheduler().runTask(plugin, () -> plugin.timers().ignite(location));
+
+        if (block.getBlockData() instanceof Campfire campfire && campfire.isLit()) {
+            plugin.getServer().getScheduler().runTask(plugin, () -> plugin.timers().ignite(location));
+        }
+
+        if (TorchTimerManager.isTorch(block.getType())) {
+            plugin.getServer().getScheduler().runTask(plugin, () -> plugin.torches().place(location));
+        }
     }
 
     @EventHandler(ignoreCancelled = true)

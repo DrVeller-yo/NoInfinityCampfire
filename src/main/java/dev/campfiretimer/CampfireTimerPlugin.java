@@ -8,6 +8,7 @@ public final class CampfireTimerPlugin extends JavaPlugin {
     private Settings settings;
     private Messages messages;
     private CampfireTimerManager timers;
+    private TorchTimerManager torches;
 
     @Override
     public void onEnable() {
@@ -16,6 +17,9 @@ public final class CampfireTimerPlugin extends JavaPlugin {
 
         this.timers = new CampfireTimerManager(this);
         timers.load();
+
+        this.torches = new TorchTimerManager(this);
+        torches.load();
 
         getServer().getPluginManager().registerEvents(new CampfireListener(this), this);
 
@@ -28,13 +32,19 @@ public final class CampfireTimerPlugin extends JavaPlugin {
 
         getServer().getScheduler().runTaskTimer(this, timers::tick, 1L, 1L);
         getServer().getScheduler().runTaskTimer(this, timers::saveIfEnabled, 6000L, 6000L);
-        getLogger().info("CampfireTimer enabled. Loaded campfire timers: " + timers.snapshot().size());
+        getServer().getScheduler().runTaskTimer(this, torches::tick, 1L, 1L);
+        getServer().getScheduler().runTaskTimer(this, torches::saveIfEnabled, 6000L, 6000L);
+        getLogger().info("CampfireTimer enabled. Loaded campfire timers: " + timers.snapshot().size()
+                + ", torch timers: " + torches.size());
     }
 
     @Override
     public void onDisable() {
         if (timers != null) {
             timers.save();
+        }
+        if (torches != null) {
+            torches.save();
         }
     }
 
@@ -54,5 +64,9 @@ public final class CampfireTimerPlugin extends JavaPlugin {
 
     public CampfireTimerManager timers() {
         return timers;
+    }
+
+    public TorchTimerManager torches() {
+        return torches;
     }
 }

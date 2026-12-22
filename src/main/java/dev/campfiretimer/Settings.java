@@ -15,7 +15,10 @@ public record Settings(
         boolean registerUntracked,
         boolean extinguishSound,
         boolean extinguishParticles,
-        boolean extendSound
+        boolean extendSound,
+        boolean torchEnabled,
+        long torchLifetimeMillis,
+        boolean saveTorches
 ) {
 
     public static Settings load(FileConfiguration config) {
@@ -39,7 +42,10 @@ public record Settings(
                 config.getBoolean("settings.register-untracked-campfires", true),
                 config.getBoolean("settings.extinguish-sound", true),
                 config.getBoolean("settings.extinguish-particles", true),
-                config.getBoolean("settings.extend-sound", true)
+                config.getBoolean("settings.extend-sound", true),
+                config.getBoolean("torches.enabled", true),
+                Math.max(1L, config.getLong("torches.lifetime-seconds", 300L)) * 1000L,
+                config.getBoolean("torches.save-torches", true)
         );
     }
 }
