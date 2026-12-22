@@ -13,6 +13,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockIgniteEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -83,6 +84,16 @@ public final class CampfireListener implements Listener {
         if ((type == Material.FLINT_AND_STEEL || type == Material.FIRE_CHARGE) && !campfire.isLit()) {
             plugin.getServer().getScheduler().runTask(plugin, () -> plugin.timers().ignite(location));
         }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBlockPlace(BlockPlaceEvent event) {
+        Block block = event.getBlockPlaced();
+        if (!(block.getBlockData() instanceof Campfire campfire) || !campfire.isLit()) {
+            return;
+        }
+        Location location = block.getLocation();
+        plugin.getServer().getScheduler().runTask(plugin, () -> plugin.timers().ignite(location));
     }
 
     @EventHandler(ignoreCancelled = true)
