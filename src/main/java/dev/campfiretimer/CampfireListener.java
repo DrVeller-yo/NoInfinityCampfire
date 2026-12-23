@@ -70,13 +70,14 @@ public final class CampfireListener implements Listener {
         }
         Material type = item.getType();
 
-        // Right-click with a stick: extend the burn time.
-        if (type == Material.STICK && settings.stickEnabled() && campfire.isLit()) {
+        // Right-click with a fuel item: extend the burn time.
+        Long fuelMillis = settings.fuels().get(type);
+        if (fuelMillis != null && settings.fuelEnabled() && campfire.isLit()) {
             if (!player.hasPermission(Permissions.USE)) {
                 return;
             }
             event.setCancelled(true);
-            handleStick(player, item, location);
+            handleFuel(player, item, location, fuelMillis);
             return;
         }
 
@@ -121,17 +122,17 @@ public final class CampfireListener implements Listener {
         return event.getItem();
     }
 
-    private void handleStick(Player player, ItemStack item, Location location) {
+    private void handleFuel(Player player, ItemStack item, Location location, long fuelMillis) {
         Settings settings = plugin.settings();
         Messages messages = plugin.messages();
-        CampfireTimerManager.ExtendResult result = plugin.timers().extend(location);
+        CampfireTimerManager.ExtendResult result = plugin.timers().extendByFuel(location, fuelMillis);
         switch (result.status()) {
             case NOT_LIT -> messages.send(player, "not-lit");
             case NOT_TRACKED -> messages.send(player, "not-tracked");
             case ALREADY_MAX -> messages.send(player, "already-max",
                     "max", time(settings.maxBurnMillis()));
             case EXTENDED -> {
-                if (settings.consumeStick() && player.getGameMode() != GameMode.CREATIVE) {
+                if (settings.consumeFuel() && player.getGameMode() != GameMode.CREATIVE) {
                     item.setAmount(item.getAmount() - 1);
                 }
                 if (settings.extendSound()) {

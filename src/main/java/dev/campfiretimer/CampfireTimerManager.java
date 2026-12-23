@@ -177,8 +177,8 @@ public final class CampfireTimerManager {
         return new CheckResult(true, true, remaining, settings.maxBurnMillis());
     }
 
-    public ExtendResult extend(Location location) {
-        return extendInternal(location, plugin.settings().stickExtendMillis(), false);
+    public ExtendResult extendByFuel(Location location, long addMillis) {
+        return extendInternal(location, addMillis, false);
     }
 
     public ExtendResult extendBy(Location location, long addMillis) {
