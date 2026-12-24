@@ -19,6 +19,7 @@ public final class CampfireTimerPlugin extends JavaPlugin {
 
     private Settings settings;
     private Messages messages;
+    private RespawnManager respawns;
     private CampfireTimerManager timers;
     private TorchTimerManager torches;
     private HandTorchManager handTorches;
@@ -28,6 +29,10 @@ public final class CampfireTimerPlugin extends JavaPlugin {
         saveDefaultConfig();
         migrateConfig();
         reloadAll();
+
+        this.respawns = new RespawnManager(this);
+        respawns.load();
+        getServer().getPluginManager().registerEvents(respawns, this);
 
         this.timers = new CampfireTimerManager(this);
         timers.load();
@@ -63,11 +68,15 @@ public final class CampfireTimerPlugin extends JavaPlugin {
         if (torches != null) {
             torches.save();
         }
+        if (respawns != null) {
+            respawns.save();
+        }
     }
 
     private void migrateConfig() {
         FileConfiguration config = getConfig();
-        if (config.contains("fuels", true) && config.contains("hand-torches", true)) {
+        if (config.contains("fuels", true) && config.contains("hand-torches", true)
+                && config.contains("messages.respawn-click", true)) {
             return;
         }
         YamlConfiguration defaults;
@@ -104,8 +113,11 @@ public final class CampfireTimerPlugin extends JavaPlugin {
         if (OLD_ALREADY_MAX.equals(config.getString("messages.already-max"))) {
             config.set("messages.already-max", defaults.get("messages.already-max"));
         }
-        if (!config.contains("messages.torch-extinguished", true)) {
-            config.set("messages.torch-extinguished", defaults.get("messages.torch-extinguished"));
+        for (String key : List.of("torch-extinguished", "respawn-click", "respawn-click-hover",
+                "respawn-saved", "respawn-campfire-out", "help-save")) {
+            if (!config.contains("messages." + key, true)) {
+                config.set("messages." + key, defaults.get("messages." + key));
+            }
         }
         saveConfig();
     }
@@ -132,6 +144,10 @@ public final class CampfireTimerPlugin extends JavaPlugin {
 
     public Messages messages() {
         return messages;
+    }
+
+    public RespawnManager respawns() {
+        return respawns;
     }
 
     public CampfireTimerManager timers() {

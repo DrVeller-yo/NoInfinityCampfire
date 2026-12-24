@@ -254,6 +254,7 @@ public final class CampfireTimerManager {
         block.setBlockData(campfire, false);
         playExtinguishEffects(blockLocation);
         save();
+        plugin.respawns().onCampfireExtinguished(blockLocation);
         return ExtinguishStatus.EXTINGUISHED;
     }
 
@@ -307,6 +308,7 @@ public final class CampfireTimerManager {
             if (!campfire.isLit()) {
                 iterator.remove();
                 changed = true;
+                plugin.respawns().onCampfireExtinguished(location);
                 continue;
             }
             if (now >= entry.expiresAt) {
@@ -315,6 +317,7 @@ public final class CampfireTimerManager {
                 playExtinguishEffects(location);
                 iterator.remove();
                 changed = true;
+                plugin.respawns().onCampfireExtinguished(location);
             }
         }
         if (changed) {

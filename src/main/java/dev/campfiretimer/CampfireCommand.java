@@ -2,7 +2,9 @@ package dev.campfiretimer;
 
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.type.Campfire;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -30,6 +32,7 @@ public final class CampfireCommand implements CommandExecutor, TabCompleter {
         switch (sub) {
             case "help" -> sendHelp(sender, label);
             case "info" -> info(sender);
+            case "save" -> save(sender, args);
             case "list" -> list(sender);
             case "extend" -> extend(sender, args);
             case "set" -> set(sender, args);
@@ -45,6 +48,7 @@ public final class CampfireCommand implements CommandExecutor, TabCompleter {
         messages.send(sender, "help-header", "label", label);
         if (sender.hasPermission(Permissions.USE)) {
             messages.sendRaw(sender, "help-info", "label", label);
+            messages.sendRaw(sender, "help-save", "label", label);
         }
         if (sender.hasPermission(Permissions.ADMIN)) {
             messages.sendRaw(sender, "help-list", "label", label);
@@ -77,9 +81,59 @@ public final class CampfireCommand implements CommandExecutor, TabCompleter {
             plugin.messages().send(player, "not-tracked");
             return;
         }
-        plugin.messages().send(player, "cmd-info",
+        plugin.messages().sendWithSaveLink(player, "cmd-info", saveCommand(target.getLocation()),
                 "time", time(result.remainingMillis()),
                 "max", time(result.maxMillis()));
+    }
+
+    private void save(CommandSender sender, String[] args) {
+        if (!sender.hasPermission(Permissions.USE)) {
+            plugin.messages().send(sender, "no-permission");
+            return;
+        }
+        Player player = player(sender);
+        if (player == null) {
+            return;
+        }
+        Block target = null;
+        if (args.length >= 5) {
+            target = blockAt(args[1], args[2], args[3], args[4]);
+        }
+        if (target == null) {
+            target = targetBlock(player);
+        }
+        if (target == null) {
+            plugin.messages().send(player, "no-target", "distance", formatReach(plugin.settings().commandReachDistance()));
+            return;
+        }
+        if (!(target.getBlockData() instanceof Campfire campfire) || !campfire.isLit()) {
+            plugin.messages().send(player, "not-lit");
+            return;
+        }
+        plugin.respawns().saveAt(player, target.getLocation());
+    }
+
+    private Block blockAt(String worldName, String rawX, String rawY, String rawZ) {
+        World world = org.bukkit.Bukkit.getWorld(worldName);
+        if (world == null) {
+            return null;
+        }
+        try {
+            int x = Integer.parseInt(rawX);
+            int y = Integer.parseInt(rawY);
+            int z = Integer.parseInt(rawZ);
+            if (y < world.getMinHeight() || y >= world.getMaxHeight()) {
+                return null;
+            }
+            return world.getBlockAt(x, y, z);
+        } catch (NumberFormatException exception) {
+            return null;
+        }
+    }
+
+    private static String saveCommand(Location location) {
+        return "/campfire save " + location.getWorld().getName() + " "
+                + location.getBlockX() + " " + location.getBlockY() + " " + location.getBlockZ();
     }
 
     private void list(CommandSender sender) {
@@ -267,6 +321,7 @@ public final class CampfireCommand implements CommandExecutor, TabCompleter {
         addSuggestion(result, prefix, "help");
         if (sender.hasPermission(Permissions.USE)) {
             addSuggestion(result, prefix, "info");
+            addSuggestion(result, prefix, "save");
         }
         if (sender.hasPermission(Permissions.ADMIN)) {
             addSuggestion(result, prefix, "list");

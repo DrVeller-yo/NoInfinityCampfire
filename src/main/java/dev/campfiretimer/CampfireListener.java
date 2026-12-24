@@ -58,7 +58,7 @@ public final class CampfireListener implements Listener {
                 plugin.messages().send(player, "not-tracked");
                 return;
             }
-            plugin.messages().send(player, "remaining",
+            plugin.messages().sendWithSaveLink(player, "remaining", saveCommand(location),
                     "time", time(result.remainingMillis()),
                     "max", time(result.maxMillis()));
             return;
@@ -144,6 +144,11 @@ public final class CampfireListener implements Listener {
                         "max", time(settings.maxBurnMillis()));
             }
         }
+    }
+
+    private static String saveCommand(Location location) {
+        return "/campfire save " + location.getWorld().getName() + " "
+                + location.getBlockX() + " " + location.getBlockY() + " " + location.getBlockZ();
     }
 
     private String time(long millis) {
